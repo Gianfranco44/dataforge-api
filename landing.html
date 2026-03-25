@@ -1,0 +1,258 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>DataForge API — Data Processing as a Service</title>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;700&family=Sora:wght@300;400;600;700&display=swap" rel="stylesheet">
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+:root{
+--bg:#0a0a0f;--surface:#12121a;--border:#1e1e2e;
+--text:#e8e8f0;--muted:#6b6b8d;--accent:#00e599;--accent2:#00b8ff;
+--gradient:linear-gradient(135deg,#00e599,#00b8ff);
+--code-bg:#1a1a2e;
+}
+body{font-family:'Sora',sans-serif;background:var(--bg);color:var(--text);overflow-x:hidden}
+code,pre,.mono{font-family:'JetBrains Mono',monospace}
+
+/* HERO */
+.hero{min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:2rem;position:relative}
+.hero::before{content:'';position:absolute;top:-50%;left:-50%;width:200%;height:200%;background:radial-gradient(circle at 30% 40%,rgba(0,229,153,.06) 0%,transparent 50%),radial-gradient(circle at 70% 60%,rgba(0,184,255,.06) 0%,transparent 50%);animation:drift 20s ease-in-out infinite}
+@keyframes drift{0%,100%{transform:translate(0,0)}50%{transform:translate(-2%,1%)}}
+
+.badge{display:inline-block;padding:.4rem 1.2rem;border:1px solid var(--border);border-radius:999px;font-size:.75rem;letter-spacing:.1em;text-transform:uppercase;color:var(--accent);margin-bottom:2rem;backdrop-filter:blur(10px);animation:fadeUp .8s ease}
+h1{font-size:clamp(2.5rem,7vw,5.5rem);font-weight:700;line-height:1.05;margin-bottom:1.5rem;animation:fadeUp .8s ease .1s both}
+h1 .gradient{background:var(--gradient);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
+.subtitle{font-size:clamp(1rem,2vw,1.3rem);color:var(--muted);max-width:600px;line-height:1.6;margin-bottom:3rem;animation:fadeUp .8s ease .2s both}
+@keyframes fadeUp{from{opacity:0;transform:translateY(20px)}to{opacity:1;transform:translateY(0)}}
+
+.cta-row{display:flex;gap:1rem;flex-wrap:wrap;justify-content:center;animation:fadeUp .8s ease .3s both}
+.btn{padding:.9rem 2rem;border-radius:10px;font-family:'Sora',sans-serif;font-weight:600;font-size:1rem;cursor:pointer;text-decoration:none;transition:all .25s ease}
+.btn-primary{background:var(--gradient);color:#0a0a0f;border:none}
+.btn-primary:hover{transform:translateY(-2px);box-shadow:0 8px 30px rgba(0,229,153,.3)}
+.btn-secondary{background:transparent;color:var(--text);border:1px solid var(--border)}
+.btn-secondary:hover{border-color:var(--accent);color:var(--accent)}
+
+/* PRICING STRIP */
+.pricing-strip{text-align:center;padding:1rem 2rem 4rem;animation:fadeUp .8s ease .4s both}
+.price{font-size:3rem;font-weight:700;background:var(--gradient);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
+.price-sub{color:var(--muted);margin-top:.5rem;font-size:.95rem}
+
+/* TERMINAL DEMO */
+.terminal{max-width:750px;margin:0 auto 6rem;background:var(--code-bg);border:1px solid var(--border);border-radius:14px;overflow:hidden;animation:fadeUp .8s ease .5s both}
+.terminal-bar{display:flex;gap:6px;padding:12px 16px;background:rgba(0,0,0,.3)}
+.terminal-dot{width:12px;height:12px;border-radius:50%;background:#333}
+.terminal-dot:nth-child(1){background:#ff5f57}
+.terminal-dot:nth-child(2){background:#febc2e}
+.terminal-dot:nth-child(3){background:#28c840}
+.terminal-code{padding:1.5rem;font-size:.85rem;line-height:1.8;overflow-x:auto}
+.terminal-code .comment{color:#6b6b8d}
+.terminal-code .cmd{color:#00e599}
+.terminal-code .output{color:#888}
+.terminal-code .key{color:#00b8ff}
+.terminal-code .val{color:#f0c674}
+
+/* ENDPOINTS GRID */
+.section{padding:5rem 2rem;max-width:1100px;margin:0 auto}
+.section-title{font-size:2rem;font-weight:700;margin-bottom:.5rem;text-align:center}
+.section-sub{color:var(--muted);text-align:center;margin-bottom:3rem;font-size:1.05rem}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:1.5rem}
+.card{background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:1.8rem;transition:all .3s ease;position:relative;overflow:hidden}
+.card:hover{border-color:rgba(0,229,153,.3);transform:translateY(-4px);box-shadow:0 12px 40px rgba(0,0,0,.4)}
+.card::after{content:'';position:absolute;top:0;left:0;width:100%;height:2px;background:var(--gradient);opacity:0;transition:opacity .3s}
+.card:hover::after{opacity:1}
+.card-icon{font-size:1.8rem;margin-bottom:1rem}
+.card h3{font-size:1.1rem;margin-bottom:.5rem;font-weight:600}
+.card p{color:var(--muted);font-size:.9rem;line-height:1.6}
+.card .endpoint{display:inline-block;margin-top:.8rem;padding:.3rem .7rem;background:var(--code-bg);border-radius:6px;font-family:'JetBrains Mono',monospace;font-size:.75rem;color:var(--accent)}
+
+/* REVENUE CALCULATOR */
+.calc{background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:3rem;max-width:600px;margin:3rem auto 0;text-align:center}
+.calc h3{font-size:1.3rem;margin-bottom:1.5rem}
+.calc-row{display:flex;align-items:center;justify-content:center;gap:1rem;margin-bottom:1rem;flex-wrap:wrap}
+.calc-input{background:var(--code-bg);border:1px solid var(--border);border-radius:8px;padding:.6rem 1rem;color:var(--text);font-family:'JetBrains Mono',monospace;font-size:1.1rem;width:140px;text-align:center}
+.calc-label{color:var(--muted);font-size:.9rem}
+.calc-result{font-size:2.5rem;font-weight:700;background:var(--gradient);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;margin-top:1.5rem}
+.calc-result-sub{color:var(--muted);font-size:.85rem;margin-top:.3rem}
+
+/* DEPLOY SECTION */
+.deploy-steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:1.5rem;margin-top:2rem}
+.step{text-align:center;padding:2rem 1.5rem}
+.step-num{display:inline-flex;align-items:center;justify-content:center;width:48px;height:48px;border-radius:50%;background:var(--gradient);color:#0a0a0f;font-weight:700;font-size:1.2rem;margin-bottom:1rem}
+.step h4{margin-bottom:.5rem;font-size:1rem}
+.step p{color:var(--muted);font-size:.85rem;line-height:1.5}
+
+/* FOOTER */
+.footer{text-align:center;padding:4rem 2rem;color:var(--muted);font-size:.85rem;border-top:1px solid var(--border)}
+.footer a{color:var(--accent);text-decoration:none}
+</style>
+</head>
+<body>
+
+<section class="hero">
+  <div class="badge">API as a Service • Pay per Request</div>
+  <h1>Turn raw data into<br><span class="gradient">pure revenue</span></h1>
+  <p class="subtitle">DataForge API processes PDFs, cleans data, analyzes text, and converts formats. Every API call your customers make puts cents in your pocket.</p>
+  <div class="cta-row">
+    <a href="#endpoints" class="btn btn-primary">Explore Endpoints</a>
+    <a href="#deploy" class="btn btn-secondary">Deploy in 5 min →</a>
+  </div>
+</section>
+
+<div class="pricing-strip">
+  <div class="price">$0.005 — $0.05</div>
+  <div class="price-sub">per API call · you set the price · you keep the revenue</div>
+</div>
+
+<!-- TERMINAL DEMO -->
+<div class="terminal">
+  <div class="terminal-bar"><div class="terminal-dot"></div><div class="terminal-dot"></div><div class="terminal-dot"></div></div>
+  <div class="terminal-code">
+    <div class="comment"># Extract structured data from any PDF</div>
+    <div class="cmd">curl -X POST https://your-api.com/pdf/extract \</div>
+    <div class="cmd">  -F "file=@invoice.pdf"</div>
+    <br>
+    <div class="output">{</div>
+    <div class="output">  <span class="key">"total_pages"</span>: <span class="val">3</span>,</div>
+    <div class="output">  <span class="key">"pages"</span>: [{ <span class="key">"text"</span>: <span class="val">"Invoice #4521..."</span>,</div>
+    <div class="output">    <span class="key">"tables"</span>: [{ <span class="key">"headers"</span>: [<span class="val">"Item"</span>, <span class="val">"Qty"</span>, <span class="val">"Price"</span>] }]</div>
+    <div class="output">  }],</div>
+    <div class="output">  <span class="key">"stats"</span>: { <span class="key">"total_tables"</span>: <span class="val">2</span> }</div>
+    <div class="output">}</div>
+    <br>
+    <div class="comment"># That request just earned you $0.02 💰</div>
+  </div>
+</div>
+
+<!-- ENDPOINTS -->
+<section class="section" id="endpoints">
+  <h2 class="section-title">12 Endpoints. Infinite Use Cases.</h2>
+  <p class="section-sub">Each one solves a real problem developers pay to automate.</p>
+  <div class="grid">
+    <div class="card">
+      <div class="card-icon">📄</div>
+      <h3>PDF Extraction</h3>
+      <p>Extract text, tables, and metadata from any PDF. Returns clean structured JSON.</p>
+      <span class="endpoint">POST /pdf/extract</span>
+    </div>
+    <div class="card">
+      <div class="card-icon">🔄</div>
+      <h3>CSV → JSON</h3>
+      <p>Convert CSV files to structured JSON with auto type detection for numbers.</p>
+      <span class="endpoint">POST /convert/csv-to-json</span>
+    </div>
+    <div class="card">
+      <div class="card-icon">📊</div>
+      <h3>Excel → JSON</h3>
+      <p>Parse .xlsx spreadsheets into clean JSON arrays. Select sheets by name.</p>
+      <span class="endpoint">POST /convert/excel-to-json</span>
+    </div>
+    <div class="card">
+      <div class="card-icon">🔬</div>
+      <h3>Text Analysis</h3>
+      <p>Word count, readability score, reading time, language detection, vocabulary richness.</p>
+      <span class="endpoint">POST /text/analyze</span>
+    </div>
+    <div class="card">
+      <div class="card-icon">🔑</div>
+      <h3>Keyword Extraction</h3>
+      <p>Extract keywords and key phrases from any text using TF analysis.</p>
+      <span class="endpoint">POST /text/keywords</span>
+    </div>
+    <div class="card">
+      <div class="card-icon">📝</div>
+      <h3>Text Summarization</h3>
+      <p>Extractive summarization that picks the most important sentences.</p>
+      <span class="endpoint">POST /text/summarize</span>
+    </div>
+    <div class="card">
+      <div class="card-icon">🧹</div>
+      <h3>Data Cleaning</h3>
+      <p>Trim, normalize keys, remove nulls, strip HTML from JSON data arrays.</p>
+      <span class="endpoint">POST /data/clean</span>
+    </div>
+    <div class="card">
+      <div class="card-icon">🔍</div>
+      <h3>Deduplication</h3>
+      <p>Remove duplicate entries from data. Smart fingerprinting by key fields.</p>
+      <span class="endpoint">POST /data/deduplicate</span>
+    </div>
+    <div class="card">
+      <div class="card-icon">✉️</div>
+      <h3>Email Validation</h3>
+      <p>Validate format, detect disposable domains, extract parts.</p>
+      <span class="endpoint">POST /data/validate-emails</span>
+    </div>
+    <div class="card">
+      <div class="card-icon">🔐</div>
+      <h3>Hashing</h3>
+      <p>Generate MD5, SHA1, SHA256, SHA512 hashes for any text data.</p>
+      <span class="endpoint">POST /data/hash</span>
+    </div>
+    <div class="card">
+      <div class="card-icon">🖼️</div>
+      <h3>Image Metadata</h3>
+      <p>Extract EXIF, dimensions, format, megapixels from image files.</p>
+      <span class="endpoint">POST /image/metadata</span>
+    </div>
+    <div class="card">
+      <div class="card-icon">⬇️</div>
+      <h3>JSON → CSV</h3>
+      <p>Convert JSON arrays to downloadable CSV files instantly.</p>
+      <span class="endpoint">POST /convert/json-to-csv</span>
+    </div>
+  </div>
+
+  <!-- REVENUE CALCULATOR -->
+  <div class="calc">
+    <h3>💰 Revenue Calculator</h3>
+    <div class="calc-row">
+      <input type="number" class="calc-input" id="calls" value="10000" min="0">
+      <span class="calc-label">requests/day</span>
+    </div>
+    <div class="calc-row">
+      <span class="calc-label">×</span>
+      <input type="number" class="calc-input" id="price" value="0.01" min="0" step="0.001">
+      <span class="calc-label">USD per request</span>
+    </div>
+    <div class="calc-result" id="revenue">$3,000/mo</div>
+    <div class="calc-result-sub">Estimated monthly revenue</div>
+  </div>
+</section>
+
+<!-- DEPLOY -->
+<section class="section" id="deploy">
+  <h2 class="section-title">Live in 5 minutes</h2>
+  <p class="section-sub">From zero to earning in three steps.</p>
+  <div class="deploy-steps">
+    <div class="step">
+      <div class="step-num">1</div>
+      <h4>Deploy to Render</h4>
+      <p>Push to GitHub → connect Render → auto-deploys for free. Zero config.</p>
+    </div>
+    <div class="step">
+      <div class="step-num">2</div>
+      <h4>List on RapidAPI</h4>
+      <p>Create API listing, set your price per call, add documentation.</p>
+    </div>
+    <div class="step">
+      <div class="step-num">3</div>
+      <h4>Collect Revenue</h4>
+      <p>Every API call = cents into your Stripe. Scale by adding more endpoints.</p>
+    </div>
+  </div>
+</section>
+
+<footer class="footer">
+  DataForge API · Built to generate revenue · <a href="#endpoints">View Endpoints</a>
+</footer>
+
+<script>
+const callsEl=document.getElementById('calls'),priceEl=document.getElementById('price'),revEl=document.getElementById('revenue');
+function calc(){const c=parseFloat(callsEl.value)||0,p=parseFloat(priceEl.value)||0;const monthly=c*p*30;revEl.textContent='$'+monthly.toLocaleString('en-US',{minimumFractionDigits:0,maximumFractionDigits:0})+'/mo'}
+callsEl.addEventListener('input',calc);priceEl.addEventListener('input',calc);
+document.querySelectorAll('a[href^="#"]').forEach(a=>{a.addEventListener('click',e=>{e.preventDefault();document.querySelector(a.getAttribute('href')).scrollIntoView({behavior:'smooth'})})});
+</script>
+</body>
+</html>
